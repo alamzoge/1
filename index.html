@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Love</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Marck+Script&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #ffb7b2;
+            --dark-pink: #ff9da7;
+            --leaf-green: #98ddca;
+            --text-color: #555;
+            --card-bg: #fff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #fff5f6 0%, #ffffff 100%);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        #hearts-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
+        }
+
+        .lang-btn {
+            position: fixed; top: 20px; right: 20px; z-index: 1000;
+            background: white; padding: 8px 16px; border-radius: 20px;
+            border: 2px solid var(--primary-pink); font-weight: bold; color: var(--dark-pink);
+        }
+
+        h1, h2, h3 {
+            font-family: 'Great Vibes', cursive; color: var(--dark-pink); text-align: center; line-height: 1.2;
+        }
+        body.ru-mode h1, body.ru-mode h2, body.ru-mode h3 { font-family: 'Marck Script', cursive; }
+
+        .container {
+            position: relative; z-index: 1; max-width: 600px; margin: 0 auto; padding: 0 20px;
+        }
+
+        /* --- Header --- */
+        header {
+            min-height: 85vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+        }
+        .tulip-frame {
+            width: 260px; height: 260px; border-radius: 50%; border: 8px solid white;
+            box-shadow: 0 10px 30px rgba(255, 183, 178, 0.6); overflow: hidden; margin-bottom: 25px; background: white;
+        }
+        .tulip-frame img { width: 100%; height: 100%; object-fit: cover; }
+        .main-title { font-size: 3.5rem; margin-bottom: 10px; }
+
+        /* --- Sections Common --- */
+        .section-box {
+            background: white; padding: 30px 20px; border-radius: 25px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.05); margin-bottom: 30px;
+            text-align: center; border-top: 4px solid var(--leaf-green);
+        }
+
+        /* --- Timer --- */
+        .timer-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 20px;
+        }
+        .time-box {
+            background: var(--primary-pink); color: white; padding: 10px 5px; border-radius: 12px;
+        }
+        .time-number { font-size: 1.2rem; font-weight: bold; display: block; }
+        .time-label { font-size: 0.7rem; opacity: 0.9; }
+
+        /* --- Interactive Hug --- */
+        .hug-btn {
+            background: var(--dark-pink); color: white; padding: 15px 30px;
+            border: none; border-radius: 50px; font-size: 1.2rem; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 157, 167, 0.4); margin-bottom: 40px;
+            transition: transform 0.2s; width: 100%;
+        }
+        .hug-btn:active { transform: scale(0.95); }
+        .hug-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 183, 178, 0.3); z-index: 5000;
+            display: none; justify-content: center; align-items: center; font-size: 5rem;
+            animation: pulseHug 0.5s infinite;
+        }
+
+        /* --- Future List --- */
+        .future-list { text-align: left; padding: 10px; }
+        .future-item {
+            display: flex; align-items: center; margin-bottom: 15px; font-size: 1rem;
+            border-bottom: 1px dashed #eee; padding-bottom: 10px;
+        }
+        .check-circle {
+            width: 24px; height: 24px; border: 2px solid var(--leaf-green);
+            border-radius: 50%; margin-right: 15px; flex-shrink: 0;
+        }
+
+        /* --- Cards Grid --- */
+        .open-when-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 25px;
+        }
+        .envelope-card {
+            background: #fff; height: 130px; border-radius: 15px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 2px solid #f0f0f0;
+            transition: all 0.2s;
+        }
+        .envelope-card:active { transform: scale(0.95); border-color: var(--primary-pink); }
+        
+        /* --- Random Note --- */
+        .note-generator {
+            margin-top: 40px; padding: 20px; background: #fffbfb;
+            border-radius: 15px; border: 2px dashed var(--primary-pink);
+        }
+        #random-note-text { font-style: italic; margin-top: 15px; color: var(--dark-pink); min-height: 40px; font-size: 1.1rem;}
+
+        /* --- Modal --- */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: white; padding: 40px 30px; border-radius: 25px; max-width: 400px; width: 100%;
+            text-align: center; position: relative; animation: popUp 0.3s ease;
+        }
+        .close-modal {
+            position: absolute; top: 15px; right: 20px; font-size: 2rem; color: #ccc; cursor: pointer;
+        }
+
+        @keyframes pulseHug { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        @keyframes popUp { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body class="en-mode">
+
+    <canvas id="hearts-canvas"></canvas>
+    <button class="lang-btn" onclick="toggleLang()">🇷🇺 / 🇬🇧</button>
+
+    <div id="hug-overlay" class="hug-overlay">🤗❤️</div>
+
+    <div class="container">
+        
+        <header>
+            <div class="tulip-frame">
+                <img src="1000214489.jpg" alt="Tulip">
+            </div>
+            <h1 class="main-title" data-en="For My Forever" data-ru="Для Моей Вечности">For My Forever</h1>
+            <p data-en="A love that grows every single day." 
+               data-ru="Любовь, которая растет с каждым днем.">
+            </p>
+        </header>
+
+        <button class="hug-btn" onclick="sendHug()" data-en="Tap to Feel a Hug" data-ru="Нажми, чтобы обнять">Tap to Feel a Hug</button>
+
+        <div class="section-box">
+            <h2 data-en="Together Since" data-ru="Вместе с">Together Since</h2>
+            <p style="font-size: 0.9rem; color: #888; margin-top: 5px;">28 Oct 2024</p>
+            <div class="timer-grid">
+                <div class="time-box"><span id="days" class="time-number">0</span><span class="time-label" data-en="Days" data-ru="Дней">Days</span></div>
+                <div class="time-box"><span id="hours" class="time-number">0</span><span class="time-label" data-en="Hours" data-ru="Часов">Hours</span></div>
+                <div class="time-box"><span id="minutes" class="time-number">0</span><span class="time-label" data-en="Mins" data-ru="Мин">Mins</span></div>
+                <div class="time-box"><span id="seconds" class="time-number">0</span><span class="time-label" data-en="Secs" data-ru="Сек">Secs</span></div>
+            </div>
+        </div>
+
+        <div class="section-box">
+            <h2 data-en="Our Dreams" data-ru="Наши Мечты">Our Dreams</h2>
+            <div class="future-list">
+                <div class="future-item"><div class="check-circle"></div><span data-en="Meeting in person" data-ru="Встретиться лично">Meeting in person</span></div>
+                <div class="future-item"><div class="check-circle"></div><span data-en="Cooking dinner together" data-ru="Готовить ужин вместе">Cooking dinner together</span></div>
+                <div class="future-item"><div class="check-circle"></div><span data-en="Traveling the world" data-ru="Путешествовать по миру">Traveling the world</span></div>
+                <div class="future-item"><div class="check-circle"></div><span data-en="Walking under the rain" data-ru="Гулять под дождем">Walking under the rain</span></div>
+                <div class="future-item"><div class="check-circle"></div><span data-en="Getting a cute pet" data-ru="Завести милого питомца">Getting a cute pet</span></div>
+                <div class="future-item"><div class="check-circle"></div><span data-en="Watching sunset together" data-ru="Смотреть закат вместе">Watching sunset together</span></div>
+                <div class="future-item"><div class="check-circle"></div><span data-en="Sleeping in on Sundays" data-ru="Спать до обеда по воскресеньям">Sleeping in on Sundays</span></div>
+                <div class="future-item"><div class="check-circle"></div><span data-en="Late night drives" data-ru="Ночные поездки на машине">Late night drives</span></div>
+                <div class="future-item"><div class="check-circle"></div><span data-en="Taking funny photos" data-ru="Делать смешные фото">Taking funny photos</span></div>
+                <div class="future-item"><div class="check-circle"></div><span data-en="Growing old together" data-ru="Постареть вместе">Growing old together</span></div>
+            </div>
+        </div>
+
+        <div class="section-box" style="background: transparent; box-shadow: none; border: none; padding: 0;">
+            <h2 data-en="Open When You..." data-ru="Открой, когда..." style="margin-bottom: 10px;">Open When You...</h2>
+            <div class="open-when-grid">
+                <div class="envelope-card" onclick="openModal('miss')"><span style="font-size: 2rem;">😢</span><strong style="margin-top: 5px; font-size: 0.9rem;" data-en="Miss Me" data-ru="Скучаешь">Miss Me</strong></div>
+                <div class="envelope-card" onclick="openModal('sad')"><span style="font-size: 2rem;">🌧️</span><strong style="margin-top: 5px; font-size: 0.9rem;" data-en="Feel Sad" data-ru="Грустно">Feel Sad</strong></div>
+                <div class="envelope-card" onclick="openModal('happy')"><span style="font-size: 2rem;">😊</span><strong style="margin-top: 5px; font-size: 0.9rem;" data-en="Feel Happy" data-ru="Счастлива">Feel Happy</strong></div>
+                <div class="envelope-card" onclick="openModal('love')"><span style="font-size: 2rem;">❤️</span><strong style="margin-top: 5px; font-size: 0.9rem;" data-en="Need Love" data-ru="Нужна любовь">Need Love</strong></div>
+                <div class="envelope-card" onclick="openModal('angry')"><span style="font-size: 2rem;">😡</span><strong style="margin-top: 5px; font-size: 0.9rem;" data-en="Are Mad" data-ru="Злишься">Are Mad</strong></div>
+                <div class="envelope-card" onclick="openModal('sleep')"><span style="font-size: 2rem;">🌙</span><strong style="margin-top: 5px; font-size: 0.9rem;" data-en="Can't Sleep" data-ru="Не спится">Can't Sleep</strong></div>
+                <div class="envelope-card" onclick="openModal('lonely')"><span style="font-size: 2rem;">🌑</span><strong style="margin-top: 5px; font-size: 0.9rem;" data-en="Feel Lonely" data-ru="Одиноко">Feel Lonely</strong></div>
+                <div class="envelope-card" onclick="openModal('stress')"><span style="font-size: 2rem;">😫</span><strong style="margin-top: 5px; font-size: 0.9rem;" data-en="Are Stressed" data-ru="Стресс">Are Stressed</strong></div>
+                <div class="envelope-card" onclick="openModal('bored')"><span style="font-size: 2rem;">🥱</span><strong style="margin-top: 5px; font-size: 0.9rem;" data-en="Are Bored" data-ru="Скучно">Are Bored</strong></div>
+                <div class="envelope-card" onclick="openModal('conf')"><span style="font-size: 2rem;">💪</span><strong style="margin-top: 5px; font-size: 0.9rem;" data-en="Need Confidence" data-ru="Нужна уверенность">Need Confidence</strong></div>
+            </div>
+        </div>
+
+        <div class="note-generator">
+            <h3 data-en="Tap for a Secret" data-ru="Нажми для секрета">Tap for a Secret</h3>
+            <button onclick="generateNote()" style="margin-top: 15px; padding: 10px 25px; border-radius: 20px; border: none; background: var(--primary-pink); color: white; cursor: pointer; font-size: 1.2rem;">✨</button>
+            <div id="random-note-text"></div>
+        </div>
+
+        <footer>
+            <p>Always Yours, Abdul Rahman ❤️</p>
+        </footer>
+    </div>
+
+    <div id="modal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content">
+            <span class="close-modal" onclick="document.getElementById('modal').style.display='none'">&times;</span>
+            <div style="font-size: 3rem; margin-bottom: 20px;">💌</div>
+            <div id="modal-text-en" style="font-size: 1.1rem; margin-bottom: 15px; font-weight: bold; color: #555;"></div>
+            <div id="modal-text-ru" style="font-size: 1rem; color: #888; font-family: 'Marck Script', cursive;"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Language ---
+        let currentLang = 'en';
+        function toggleLang() {
+            currentLang = currentLang === 'en' ? 'ru' : 'en';
+            document.body.className = currentLang === 'en' ? 'en-mode' : 'ru-mode';
+            document.querySelectorAll('[data-en]').forEach(el => {
+                el.innerText = el.getAttribute(`data-${currentLang}`);
+            });
+        }
+
+        // --- 2. Timer (28 Oct 2024) ---
+        const startDate = new Date(2024, 9, 28); 
+        function updateTimer() {
+            const now = new Date();
+            const diff = now - startDate;
+            if (diff < 0) return;
+            document.getElementById('days').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+            document.getElementById('hours').innerText = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            document.getElementById('minutes').innerText = Math.floor((diff / 1000 / 60) % 60);
+            document.getElementById('seconds').innerText = Math.floor((diff / 1000) % 60);
+        }
+        setInterval(updateTimer, 1000); updateTimer();
+
+        // --- 3. Hug ---
+        function sendHug() {
+            const overlay = document.getElementById('hug-overlay');
+            overlay.style.display = 'flex';
+            if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+            setTimeout(() => { overlay.style.display = 'none'; }, 2000);
+        }
+
+        // --- 4. Open When Messages (Updated) ---
+        const messages = {
+            'miss': { en: "I am closer than you think. I am in your heart right now.", ru: "Я ближе, чем ты думаешь. Я сейчас в твоем сердце." },
+            'sad': { en: "Your tears hurt me. Please smile, because you are beautiful.", ru: "Твои слезы ранят меня. Пожалуйста, улыбнись, ты прекрасна." },
+            'happy': { en: "Yay! Seeing you happy is my biggest goal in life.", ru: "Ура! Видеть тебя счастливой — моя главная цель в жизни." },
+            'love': { en: "I love you to the moon and back. Forever and always.", ru: "Я люблю тебя до луны и обратно. Навсегда и навечно." },
+            'angry': { en: "Take a deep breath. I'm sorry if I annoyed you. I love you!", ru: "Сделай глубокий вдох. Прости, если я тебя расстроил. Я люблю тебя!" },
+            'sleep': { en: "Imagine I am holding your hand. Close your eyes. Goodnight my angel.", ru: "Представь, что я держу тебя за руку. Закрой глаза. Спокойной ночи, мой ангел." },
+            'lonely': { en: "Look at the sky. We are under the same moon. We are never truly apart.", ru: "Посмотри на небо. Мы под одной луной. Мы никогда по-настоящему не разлучаемся." },
+            'stress': { en: "Close your eyes, breathe. You are strong and capable. I believe in you.", ru: "Закрой глаза, дыши. Ты сильная и способная. Я верю в тебя." },
+            'bored': { en: "Text me now! Even if I am sleeping, spam me. I love hearing from you.", ru: "Напиши мне сейчас! Даже если я сплю. Я люблю получать от тебя сообщения." },
+            'conf': { en: "You are smart, beautiful, and amazing. Don't let anyone dull your sparkle.", ru: "Ты умная, красивая и удивительная. Не позволяй никому тушить твой свет." }
+        };
+
+        function openModal(type) {
+            document.getElementById('modal-text-en').innerText = messages[type].en;
+            document.getElementById('modal-text-ru').innerText = messages[type].ru;
+            document.getElementById('modal').style.display = 'flex';
+        }
+        function closeModal(e) { if(e.target.id === 'modal') document.getElementById('modal').style.display = 'none'; }
+
+        // --- 5. 50 Random Love Notes ---
+        const notes = [
+            { en: "You are my sunshine.", ru: "Ты мое солнышко." },
+            { en: "I think about you 24/7.", ru: "Я думаю о тебе 24/7." },
+            { en: "Your smile is my favorite thing.", ru: "Твоя улыбка — моя любимая вещь." },
+            { en: "I love you more than pizza.", ru: "Я люблю тебя больше, чем пиццу." },
+            { en: "You are my dream come true.", ru: "Ты — моя сбывшаяся мечта." },
+            { en: "I am so lucky to have you.", ru: "Мне так повезло с тобой." },
+            { en: "You make my heart skip a beat.", ru: "Ты заставляешь мое сердце биться чаще." },
+            { en: "My heart belongs to you.", ru: "Мое сердце принадлежит тебе." },
+            { en: "You are beautiful inside and out.", ru: "Ты прекрасна внутри и снаружи." },
+            { en: "I want to grow old with you.", ru: "Я хочу состариться с тобой." },
+            { en: "Every moment with you is magic.", ru: "Каждый момент с тобой — это волшебство." },
+            { en: "You are my safe place.", ru: "Ты — мое безопасное место." },
+            { en: "I miss your voice.", ru: "Я скучаю по твоему голосу." },
+            { en: "You complete me.", ru: "Ты дополняешь меня." },
+            { en: "I love the way you laugh.", ru: "Я люблю, как ты смеешься." },
+            { en: "You are my best friend.", ru: "Ты — мой лучший друг." },
+            { en: "I will always choose you.", ru: "Я всегда буду выбирать тебя." },
+            { en: "You are the best thing in my life.", ru: "Ты лучшее, что есть в моей жизни." },
+            { en: "I can't wait to hug you.", ru: "Не могу дождаться, чтобы обнять тебя." },
+            { en: "You are my forever.", ru: "Ты — моя вечность." },
+            { en: "My love for you has no limits.", ru: "Моя любовь к тебе не знает границ." },
+            { en: "You are my angel.", ru: "Ты мой ангел." },
+            { en: "Thinking of you makes me smile.", ru: "Мысли о тебе заставляют меня улыбаться." },
+            { en: "You are my everything.", ru: "Ты — мое все." },
+            { en: "I love you more today than yesterday.", ru: "Я люблю тебя сегодня больше, чем вчера." },
+            { en: "You stole my heart.", ru: "Ты украла мое сердце." },
+            { en: "I promise to always be there.", ru: "Обещаю всегда быть рядом." },
+            { en: "You are my soulmate.", ru: "Ты — моя родственная душа." },
+            { en: "I love looking into your eyes.", ru: "Я люблю смотреть в твои глаза." },
+            { en: "You are perfect to me.", ru: "Ты идеальна для меня." },
+            { en: "I am yours.", ru: "Я твой." },
+            { en: "Let's make more memories.", ru: "Давай создадим больше воспоминаний." },
+            { en: "You are my happiness.", ru: "Ты — мое счастье." },
+            { en: "I adore you.", ru: "Я обожаю тебя." },
+            { en: "You are the reason I wake up happy.", ru: "Ты — причина, по которой я просыпаюсь счастливым." },
+            { en: "I love your kindness.", ru: "Я люблю твою доброту." },
+            { en: "You are my star.", ru: "Ты моя звезда." },
+            { en: "Nothing compares to you.", ru: "Ничто не сравнится с тобой." },
+            { en: "I want to hold your hand forever.", ru: "Я хочу держать тебя за руку вечно." },
+            { en: "You are the melody of my life.", ru: "Ты — мелодия моей жизни." },
+            { en: "My world is better with you.", ru: "Мой мир лучше с тобой." },
+            { en: "You are my greatest gift.", ru: "Ты — мой самый большой подарок." },
+            { en: "I fall for you every day.", ru: "Я влюбляюсь в тебя каждый день." },
+            { en: "You are my home.", ru: "Ты — мой дом." },
+            { en: "I cherish you.", ru: "Я дорожу тобой." },
+            { en: "Your love is all I need.", ru: "Твоя любовь — это все, что мне нужно." },
+            { en: "I am crazy about you.", ru: "Я без ума от тебя." },
+            { en: "You light up my darkest days.", ru: "Ты освещаешь мои самые темные дни." },
+            { en: "I love you endlessly.", ru: "Я люблю тебя бесконечно." },
+            { en: "Simply, I love you.", ru: "Просто я люблю тебя." }
+        ];
+
+        function generateNote() {
+            const note = notes[Math.floor(Math.random() * notes.length)];
+            const textDiv = document.getElementById('random-note-text');
+            textDiv.style.opacity = 0;
+            setTimeout(() => {
+                textDiv.innerText = currentLang === 'en' ? note.en : note.ru;
+                textDiv.style.opacity = 1;
+            }, 200);
+        }
+
+        // --- 6. Hearts ---
+        const canvas = document.getElementById('hearts-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, hearts = [];
+        function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+        class Heart {
+            constructor() { this.reset(); }
+            reset() { this.x = Math.random() * width; this.y = -10; this.size = Math.random() * 8 + 4; this.speed = Math.random() * 0.5 + 0.2; this.opacity = Math.random() * 0.5 + 0.2; }
+            draw() { ctx.fillStyle = `rgba(255, 157, 167, ${this.opacity})`; ctx.font = `${this.size}px serif`; ctx.fillText('❤', this.x, this.y); }
+            update() { this.y += this.speed; if(this.y > height) this.reset(); }
+        }
+        function init() { resize(); for(let i=0; i<30; i++) hearts.push(new Heart()); animate(); }
+        function animate() { ctx.clearRect(0,0,width,height); hearts.forEach(h=>{h.draw();h.update()}); requestAnimationFrame(animate); }
+        window.addEventListener('resize', resize); init();
+    </script>
+</body>
+</html>
